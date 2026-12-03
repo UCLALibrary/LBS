@@ -256,9 +256,9 @@ class DataManipulationTestCase(TestCase):
         self.assertEqual(get_as_of_date(ledger_year_month), "as of 06/30/26")
 
     def test_get_fiscal_year(self):
-        ledger_year_month = "202609"
-        self.assertEqual(get_fiscal_year(ledger_year_month), "as of 06/30/26")
-
-    def test_get_fiscal_year_next_year(self):
-        ledger_year_month = "202706"
-        self.assertEqual(get_fiscal_year(ledger_year_month), "as of 06/30/26")
+        """
+        Fiscal year date is defined as 06/30 of previous fiscal year relative to ledger_year_month value.
+        For all these values, should get 06/30/26 for fiscal year
+        """
+        for ledger_year_month in ["202609", "202612", "202703", "202706"]:
+            self.assertEqual(get_fiscal_year(ledger_year_month), "as of 06/30/26")
