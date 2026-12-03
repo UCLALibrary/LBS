@@ -51,6 +51,10 @@ class ExcelOutputTestCase(TestCase):
         master_df = pd.read_csv("ge/fixtures/master.csv")
         cls.master_data = (master_df, pd.DataFrame())
 
+        # LHR 202609 has only endowments, no gifts, so use this as one-sheet.
+        lhr_df = pd.read_csv("ge/fixtures/lhr_endowments.csv")
+        cls.lhr_data = (lhr_df, pd.DataFrame())
+
         # The others use 2 sets.
         cls.aul_data = (aul_endowments_df, aul_gifts_df)
         cls.ul_data = (ul_endowments_df, ul_gifts_df)
@@ -62,9 +66,13 @@ class ExcelOutputTestCase(TestCase):
         cls.unit_ul = "UL"
         cls.unit_aul = "AUL Benedetti"
         cls.unit_generic = "Arts"
+        cls.lhr_unit = "LHR"
 
         # Constant year/month of report for testing.
         cls.ledger_year_month = "202606"
+
+        # Constant year/month of report for testing one-sheet.
+        cls.lhr_ledger_year_month = "202609"
 
     def test_master_report_worksheets(self):
         result = create_excel_output(
@@ -210,6 +218,20 @@ class ExcelOutputTestCase(TestCase):
         self.assertEqual(result["Endowments"]["K8"].value, "=SUM(K7:K7)")
         self.assertEqual(result["Endowments"]["L8"].value, "=SUM(L7:L7)")
         self.assertEqual(result["Endowments"]["N8"].value, "=SUM(N7:N7)")
+
+    def test_1sheet_report_worksheets(self):
+        result = create_excel_output(
+            self.lhr_unit, self.lhr_ledger_year_month, self.lhr_data
+        )
+        # one worksheet in LHR report
+        self.assertEqual(len(result.sheetnames), 1)
+
+    def test_1sheet_report_cols(self):
+        result = create_excel_output(
+            self.lhr_unit, self.lhr_ledger_year_month, self.lhr_data
+        )
+        # No fund restrictions, so "Notes" should be in column P for Endowments
+        self.assertEqual(result["Endowments"]["P4"].value, "Notes")
 
 
 class DataManipulationTestCase(TestCase):
