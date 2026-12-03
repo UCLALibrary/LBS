@@ -280,7 +280,7 @@ def create_excel_output(
 
         # add as-of dates to J-M balance cols and projected annual income (O)
         ws["J5"] = as_of_date
-        ws["O5"] = as_of_date
+        ws["O5"] = get_fiscal_year(ledger_year_month)
 
     else:
         # Unpack tuple of dataframes into separate dataframes.
